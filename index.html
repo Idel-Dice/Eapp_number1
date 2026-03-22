@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evelyn's Learning Adventure 🐰</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --teal:        #00BFA5;
+  --teal-light:  #B2DFDB;
+  --teal-mid:    #26C6DA;
+  --teal-deep:   #00897B;
+  --green:       #66BB6A;
+  --green-light: #C8E6C9;
+  --green-deep:  #388E3C;
+  --mint:        #E0F7F4;
+  --gold:        #FFD54F;
+  --candy-pink:  #FF80AB;
+  --candy-red:   #FF5252;
+  --candy-blue:  #40C4FF;
+  --candy-purple:#EA80FC;
+  --candy-orange:#FFAB40;
+  --white:       #FFFFFF;
+  --text-dark:   #1A3A35;
+  --shadow:      rgba(0,137,123,0.18);
+  --card-bg:     #FFFFFF;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(160deg, #E0F7F4 0%, #F1F8E9 100%);
+  min-height: 100vh;
+  overflow-x: hidden;
+  color: var(--text-dark);
+}
+
+/* ── ANIMATED BG ── */
+.bg-layer {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.leaf {
+  position: absolute;
+  font-size: 1.4rem;
+  animation: sway linear infinite;
+  opacity: 0.18;
+}
+@keyframes sway {
+  0%   { transform: translateY(105vh) rotate(0deg); opacity: 0.18; }
+  100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+}
+.sparkle {
+  position: fixed; pointer-events: none; z-index: 0;
+  font-size: 1rem;
+  animation: twinkle ease-in-out infinite;
+}
+@keyframes twinkle {
+  0%,100% { opacity: 0.15; transform: scale(1); }
+  50%      { opacity: 0.55; transform: scale(1.4); }
+}
+
+/* ── LAYOUT ── */
+#app {
+  position: relative; z-index: 1;
+  max-width: 680px; margin: 0 auto;
+  padding: 14px 12px 50px;
+  min-height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+}
+
+/* ── HEADER ── */
+.game-title {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1.7rem, 6vw, 2.7rem);
+  background: linear-gradient(135deg, var(--teal-deep) 0%, var(--teal) 50%, var(--green) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+  filter: drop-shadow(0 2px 5px rgba(0,137,123,0.22));
+  line-height: 1.1; text-align: center; margin-bottom: 2px;
+}
+.game-subtitle {
+  font-size: 0.9rem; color: var(--teal-deep); font-weight: 700;
+  letter-spacing: 0.06em; text-align: center; margin-bottom: 14px;
+}
+
+/* ── HUD ── */
+.hud {
+  display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  width: 100%; margin-bottom: 14px;
+}
+.hud-pill {
+  background: white; border-radius: 50px;
+  padding: 5px 16px; font-weight: 900; font-size: 0.88rem;
+  box-shadow: 0 3px 10px var(--shadow);
+  border: 2.5px solid var(--teal-light);
+  display: flex; align-items: center; gap: 5px;
+  color: var(--teal-deep);
+}
+
+/* ── SCREENS ── */
+.screen {
+  width: 100%; display: none; flex-direction: column; align-items: center;
+  animation: fadeUp 0.35s ease;
+}
+.screen.active { display: flex; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--card-bg); border-radius: 26px;
+  padding: 24px 20px; width: 100%;
+  box-shadow: 0 8px 30px var(--shadow), 0 2px 0 var(--teal-light);
+  border: 3px solid var(--teal-light);
+  margin-bottom: 12px;
+}
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: 'Fredoka One', cursive;
+  border: none; border-radius: 50px; cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  letter-spacing: 0.02em;
+}
+.btn:active { transform: scale(0.93); }
+.btn-primary {
+  background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+  color: white; padding: 14px 36px; font-size: 1.15rem;
+  box-shadow: 0 5px 18px rgba(0,191,165,0.38);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,191,165,0.48); }
+.btn-secondary {
+  background: white; color: var(--teal-deep);
+  border: 2.5px solid var(--teal-light); padding: 10px 24px; font-size: 1rem;
+  box-shadow: 0 3px 10px var(--shadow);
+}
+.btn-secondary:hover { background: var(--mint); }
+.btn-level {
+  background: linear-gradient(135deg, var(--teal-light), var(--teal));
+  color: white; padding: 16px 22px; font-size: 1rem; border-radius: 18px;
+  box-shadow: 0 4px 14px rgba(0,191,165,0.3); width: 100%; margin-bottom: 10px;
+  flex-direction: column; gap: 2px; font-family: 'Fredoka One', cursive;
+}
+.btn-level:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,191,165,0.4); }
+.btn-level.locked { background: #ddd; color: #aaa; cursor: not-allowed; box-shadow: none; }
+.btn-level.locked:hover { transform: none; }
+.btn-level-sub { font-size: 0.76rem; font-weight: 700; opacity: 0.9; font-family: 'Nunito', sans-serif; }
+
+/* ── HOME ── */
+.home-avatar {
+  font-size: 5rem; margin-bottom: 8px;
+  animation: bunnybounce 1.8s ease-in-out infinite;
+}
+@keyframes bunnybounce {
+  0%,100% { transform: translateY(0) rotate(-3deg); }
+  50%      { transform: translateY(-14px) rotate(3deg); }
+}
+.welcome-text {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1.4rem, 5vw, 2rem); color: var(--text-dark);
+  text-align: center; margin-bottom: 4px;
+}
+.welcome-sub { text-align: center; color: #888; font-size: 0.9rem; margin-bottom: 20px; }
+
+/* ── BADGE ── */
+.badge {
+  display: inline-block;
+  background: linear-gradient(135deg, var(--teal), var(--green));
+  color: white; font-family: 'Fredoka One', cursive;
+  font-size: 0.78rem; padding: 4px 13px; border-radius: 50px;
+  box-shadow: 0 2px 8px rgba(0,191,165,0.35);
+  letter-spacing: 0.04em; margin: 3px;
+}
+.divider {
+  width: 55%; height: 3px;
+  background: linear-gradient(90deg, transparent, var(--teal-light), transparent);
+  border-radius: 50px; margin: 14px auto;
+}
+
+/* ── PROGRESS ── */
+.progress-bar-wrap {
+  width: 100%; background: var(--teal-light); border-radius: 50px;
+  height: 12px; margin-bottom: 10px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; border-radius: 50px;
+  background: linear-gradient(90deg, var(--teal), var(--green));
+  transition: width 0.5s ease;
+}
+.progress-label {
+  text-align: right; font-size: 0.78rem; color: var(--teal-deep);
+  font-weight: 700; margin-bottom: 6px;
+}
+
+/* ── QUESTION CARD ── */
+.q-label {
+  font-family: 'Fredoka One', cursive; font-size: 0.82rem;
+  color: var(--teal); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px;
+}
+.q-emoji { font-size: 2.4rem; display: block; text-align: center; margin-bottom: 6px; }
+.q-text {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1.4rem, 5.5vw, 2.2rem); color: var(--text-dark);
+  text-align: center; line-height: 1.25; margin-bottom: 18px;
+}
+
+/* ── CHOICE BUTTONS ── */
+.choices-grid {
+  display: grid; gap: 10px; width: 100%;
+  grid-template-columns: repeat(2, 1fr);
+}
+.choice-btn {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(1rem, 4vw, 1.45rem);
+  padding: 15px 8px; border-radius: 18px; cursor: pointer;
+  border: 3px solid var(--teal-light); background: white;
+  color: var(--text-dark); transition: all 0.14s;
+  box-shadow: 0 3px 10px var(--shadow); text-align: center;
+  line-height: 1.2;
+}
+.choice-btn:hover:not(:disabled) {
+  background: var(--mint); border-color: var(--teal); transform: translateY(-2px);
+}
+.choice-btn.correct {
+  background: linear-gradient(135deg, #43A047, #66BB6A);
+  border-color: #43A047; color: white;
+  animation: popIn 0.35s ease;
+}
+.choice-btn.wrong {
+  background: linear-gradient(135deg, #EF5350, #FF7043);
+  border-color: #EF5350; color: white;
+  animation: wiggle 0.4s ease;
+}
+@keyframes popIn {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.13); }
+  100% { transform: scale(1); }
+}
+@keyframes wiggle {
+  0%,100% { transform: translateX(0); }
+  20%     { transform: translateX(-7px); }
+  40%     { transform: translateX(7px); }
+  60%     { transform: translateX(-4px); }
+  80%     { transform: translateX(4px); }
+}
+
+/* ── MEMORY GRID ── */
+.memory-grid {
+  display: grid; gap: 10px; width: 100%;
+  grid-template-columns: repeat(4, 1fr);
+  margin-bottom: 16px;
+}
+.mem-card {
+  aspect-ratio: 1; border-radius: 14px; cursor: pointer;
+  border: 3px solid var(--teal-light);
+  background: linear-gradient(135deg, var(--teal), var(--teal-deep));
+  display: flex; align-items: center; justify-content: center;
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  transition: transform 0.18s, box-shadow 0.18s;
+  box-shadow: 0 3px 10px var(--shadow);
+  user-select: none;
+  position: relative; overflow: hidden;
+}
+.mem-card:hover:not(.flipped):not(.matched) { transform: scale(1.06); }
+.mem-card .mem-front, .mem-card .mem-back {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 11px;
+  transition: opacity 0.25s;
+}
+.mem-card .mem-front { background: white; opacity: 0; font-size: clamp(1.4rem,5vw,2rem); }
+.mem-card .mem-back  { background: linear-gradient(135deg, var(--teal), var(--green-deep)); opacity: 1; }
+.mem-card .mem-back::after { content: '?'; color: white; font-family: 'Fredoka One'; font-size: 1.6rem; }
+.mem-card.flipped .mem-front  { opacity: 1; }
+.mem-card.flipped .mem-back   { opacity: 0; }
+.mem-card.matched { border-color: var(--green); box-shadow: 0 0 0 3px var(--green); animation: matchPop 0.4s ease; }
+@keyframes matchPop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.15); }
+  100% { transform: scale(1); }
+}
+.memory-status {
+  text-align: center; font-family: 'Fredoka One'; font-size: 1rem;
+  color: var(--teal-deep); margin-bottom: 10px;
+}
+
+/* ── LETTER DISPLAY ── */
+.letter-display {
+  font-family: 'Fredoka One', cursive;
+  font-size: clamp(4rem, 18vw, 7rem); color: var(--teal-deep);
+  text-align: center; margin: 8px 0 4px;
+  text-shadow: 3px 4px 0 var(--teal-light);
+  line-height: 1;
+}
+.letter-hint {
+  text-align: center; font-size: 0.88rem; color: #aaa;
+  margin-bottom: 16px; font-weight: 700;
+}
+
+/* ── PATTERN ROW ── */
+.pattern-row {
+  display: flex; flex-wrap: wrap; gap: 8px;
+  justify-content: center; align-items: center; margin-bottom: 16px;
+}
+.pat-item {
+  font-size: clamp(1.4rem, 5vw, 2rem);
+  background: var(--mint); border-radius: 12px;
+  width: 52px; height: 52px;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--teal-light);
+}
+.pat-blank {
+  background: var(--gold); border: 2.5px dashed var(--teal-deep);
+  font-size: 1.3rem; color: var(--teal-deep); font-family: 'Fredoka One';
+}
+
+/* ── FEEDBACK POPUP ── */
+.feedback-popup {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  z-index: 999; text-align: center;
+  background: white; border-radius: 26px; padding: 28px 38px;
+  box-shadow: 0 18px 50px rgba(0,0,0,0.18);
+  border: 4px solid var(--teal-light);
+  transition: transform 0.22s cubic-bezier(.34,1.56,.64,1);
+  pointer-events: none; min-width: 220px;
+}
+.feedback-popup.show { transform: translate(-50%, -50%) scale(1); pointer-events: all; }
+.feedback-emoji-big { font-size: 3.8rem; display: block; margin-bottom: 6px; }
+.feedback-msg { font-family: 'Fredoka One'; font-size: 1.45rem; }
+.feedback-msg.good { color: var(--green-deep); }
+.feedback-msg.bad  { color: #EF5350; }
+
+/* ── CANDY SHOWER ── */
+.candy-piece {
+  position: fixed; pointer-events: none; z-index: 998;
+  font-size: 1.5rem;
+  animation: candyFall linear forwards;
+}
+@keyframes candyFall {
+  0%   { transform: translateY(-30px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(105vh) rotate(540deg); opacity: 0; }
+}
+
+/* ── RESULTS ── */
+.results-icon { font-size: 5rem; animation: bunnybounce 1.6s ease-in-out infinite; }
+.results-title {
+  font-family: 'Fredoka One'; font-size: 1.9rem; color: var(--teal-deep);
+  margin: 8px 0 4px; text-align: center;
+}
+.results-score {
+  font-family: 'Fredoka One'; font-size: 2.4rem; color: var(--teal); margin: 4px 0;
+}
+.stars-row { font-size: 2.3rem; margin: 6px 0; letter-spacing: 6px; }
+
+/* ── CANDY JAR ── */
+.candy-jar {
+  font-size: 2rem; margin: 8px 0; letter-spacing: 4px; min-height: 2.4rem;
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 480px) {
+  .card { padding: 18px 12px; }
+  .memory-grid { grid-template-columns: repeat(4,1fr); gap: 7px; }
+  .mem-card { border-radius: 10px; }
+  .choices-grid { gap: 8px; }
+  .choice-btn { padding: 13px 6px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bg-layer"></div>
+
+<div id="app">
+  <header style="width:100%;text-align:center;margin-bottom:14px;">
+    <div class="game-title">🐰 Evelyn's Learning Adventure</div>
+    <div class="game-subtitle">See • Think • Learn • Grow!</div>
+  </header>
+
+  <!-- HUD -->
+  <div class="hud" id="hud" style="display:none;">
+    <div class="hud-pill">🍬 Candy: <span id="hud-candy">0</span></div>
+    <div class="hud-pill">❤️ <span id="hud-hearts">♥♥♥</span></div>
+    <div class="hud-pill">🌟 Level <span id="hud-level">1</span></div>
+  </div>
+
+  <!-- ══ HOME ══ -->
+  <div class="screen active" id="screen-home">
+    <div class="home-avatar" id="home-avatar">🐰</div>
+    <div class="welcome-text">Hi, Evelyn! 🌿</div>
+    <div class="welcome-sub">Ready to learn and play? Earn candy as you go!</div>
+    <div class="card" style="text-align:center;">
+      <p style="font-size:0.92rem;color:#999;margin-bottom:16px;">Play games, solve puzzles, and fill your candy jar! 🍬🍭🍡</p>
+      <button class="btn btn-primary" onclick="showScreen('screen-levels')" style="font-size:1.2rem;padding:15px 42px;">
+        🌟 Let's Play!
+      </button>
+      <div class="divider"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:2px;">
+        <span class="badge">🧠 Memory</span>
+        <span class="badge">🔷 Patterns</span>
+        <span class="badge">🔤 Letters</span>
+        <span class="badge">🔢 Numbers</span>
+        <span class="badge">🐰 Bunnies!</span>
+      </div>
+    </div>
+    <div style="font-size:0.78rem;color:#ccc;margin-top:8px;">Made with 💚 just for Evelyn</div>
+  </div>
+
+  <!-- ══ LEVEL SELECT ══ -->
+  <div class="screen" id="screen-levels">
+    <div class="card">
+      <div style="font-family:'Fredoka One';font-size:1.3rem;color:var(--text-dark);margin-bottom:3px;">Choose a Game! 🎮</div>
+      <p style="color:#bbb;font-size:0.86rem;margin-bottom:14px;">Finish levels to unlock more fun!</p>
+      <div id="level-list"></div>
+      <div style="margin-top:12px;text-align:center;">
+        <button class="btn btn-secondary" onclick="showScreen('screen-home')">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ GAME SCREEN ══ -->
+  <div class="screen" id="screen-game">
+    <div style="width:100%;margin-bottom:3px;">
+      <div class="progress-label" id="progress-label">Question 1 of 6</div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-bar" style="width:0%"></div></div>
+    </div>
+    <div class="card" id="question-card">
+      <div class="q-label" id="q-label">Learning Time!</div>
+      <span class="q-emoji" id="q-emoji">🐰</span>
+      <div class="q-text" id="q-text">Loading…</div>
+      <div class="pattern-row" id="pattern-row" style="display:none;"></div>
+      <!-- memory grid lives here when needed -->
+      <div id="memory-area" style="display:none;">
+        <div class="memory-status" id="memory-status">Find the matching pairs! 🐰</div>
+        <div class="memory-grid" id="memory-grid"></div>
+      </div>
+      <div class="choices-grid" id="choices-grid"></div>
+    </div>
+    <button class="btn btn-secondary" onclick="quitGame()" style="margin-top:2px;">🏠 Quit</button>
+  </div>
+
+  <!-- ══ RESULTS ══ -->
+  <div class="screen" id="screen-results">
+    <div class="card" style="text-align:center;">
+      <div class="results-icon" id="results-icon">🐰</div>
+      <div class="results-title" id="results-title">Amazing!</div>
+      <div class="stars-row" id="results-stars">⭐⭐⭐</div>
+      <div class="results-score" id="results-score">6 / 6</div>
+      <div style="color:#999;font-size:0.9rem;margin-bottom:6px;" id="results-msg">You did it!</div>
+      <div class="candy-jar" id="results-candy"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+        <button class="btn btn-primary" onclick="playAgainSameLevel()">🔄 Again!</button>
+        <button class="btn btn-secondary" onclick="showScreen('screen-levels')">📋 Levels</button>
+        <button class="btn btn-secondary" onclick="showScreen('screen-home')">🏠 Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Feedback popup -->
+<div class="feedback-popup" id="feedback-popup">
+  <span class="feedback-emoji-big" id="fb-emoji">🎉</span>
+  <div class="feedback-msg" id="fb-msg">Great job!</div>
+</div>
+
+<script>
+// ════════════════════════════════════════
+//  LEVELS
+// ════════════════════════════════════════
+const LEVELS = [
+  { id:1,  name:"Bunny Memory",      emoji:"🐰", grade:"Memory",     desc:"Find the matching pairs!",       type:"memory",   difficulty:1, qpr:1  },
+  { id:2,  name:"ABC Letters",       emoji:"🔤", grade:"Kindergarten",desc:"Match letters to pictures",      type:"letters",  difficulty:1, qpr:8  },
+  { id:3,  name:"Shape Patterns",    emoji:"🔷", grade:"Kindergarten",desc:"What comes next?",               type:"pattern",  difficulty:1, qpr:7  },
+  { id:4,  name:"Counting Fun",      emoji:"🔢", grade:"Kindergarten",desc:"Count & pick the number",        type:"counting", difficulty:1, qpr:7  },
+  { id:5,  name:"Big Memory",        emoji:"🧠", grade:"Memory",     desc:"More pairs to find!",             type:"memory",   difficulty:2, qpr:1  },
+  { id:6,  name:"Words & Sounds",    emoji:"🗣️", grade:"Kindergarten",desc:"What starts with this letter?",  type:"phonics",  difficulty:1, qpr:8  },
+  { id:7,  name:"Color Patterns",    emoji:"🌈", grade:"Kindergarten",desc:"Finish the color pattern!",      type:"pattern",  difficulty:2, qpr:7  },
+  { id:8,  name:"Number Puzzles",    emoji:"🍬", grade:"Kindergarten",desc:"Which number is bigger/smaller?",type:"compare",  difficulty:1, qpr:7  },
+  { id:9,  name:"Super Memory",      emoji:"🌟", grade:"Boss Memory", desc:"The ultimate match challenge!",  type:"memory",   difficulty:3, qpr:1  },
+  { id:10, name:"All-Star Challenge",emoji:"🐰", grade:"Boss Level!",  desc:"Mix of everything!",            type:"mixed",    difficulty:2, qpr:8  },
+];
+
+// ════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════
+let state = {
+  currentLevel: null,
+  questions: [],
+  currentQ: 0,
+  score: 0,
+  hearts: 3,
+  candy: parseInt(localStorage.getItem('evelynCandy') || '0'),
+  unlockedLevels: JSON.parse(localStorage.getItem('evelynUnlocked') || '[1]'),
+  // memory sub-state
+  memCards: [], memFlipped: [], memMatched: 0, memMoves: 0, memLocked: false,
+};
+
+// ════════════════════════════════════════
+//  UTILITIES
+// ════════════════════════════════════════
+function rand(min, max) { return Math.floor(Math.random()*(max-min+1))+min; }
+function shuffle(arr) {
+  const a=[...arr];
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+// Build 4 choices always including the correct answer
+function makeChoices(answer, pool) {
+  // pool = array of wrong candidates; filter out anything equal to answer
+  const wrongs = shuffle(pool.filter(x => x !== answer));
+  const chosen = wrongs.slice(0, 3);
+  // Pad if needed
+  while (chosen.length < 3) chosen.push('?');
+  return shuffle([answer, ...chosen]);
+}
+
+// ════════════════════════════════════════
+//  QUESTION DATA
+// ════════════════════════════════════════
+
+// ── Letters ──
+// Each entry: letter, a matching picture emoji, and 3 distractor picture emojis
+const LETTER_QS = [
+  { letter:'A', pic:'🍎', hint:'Apple', wrong:['🍌','🐶','🎈'] },
+  { letter:'B', pic:'🐝', hint:'Bee',   wrong:['🍎','🌸','🏠'] },
+  { letter:'C', pic:'🐱', hint:'Cat',   wrong:['🐶','🦋','🌈'] },
+  { letter:'D', pic:'🐶', hint:'Dog',   wrong:['🐱','🐰','🌸'] },
+  { letter:'E', pic:'🥚', hint:'Egg',   wrong:['🍎','🐶','⭐'] },
+  { letter:'F', pic:'🐸', hint:'Frog',  wrong:['🐝','🐱','🎈'] },
+  { letter:'G', pic:'🍇', hint:'Grape', wrong:['🍎','🍊','🍋'] },
+  { letter:'H', pic:'🏠', hint:'House', wrong:['🐶','🌸','🍎'] },
+  { letter:'I', pic:'🍦', hint:'Ice cream',wrong:['🍎','🐱','🎈'] },
+  { letter:'J', pic:'🕹️', hint:'Joystick',wrong:['🍎','🐶','🌸'] },
+  { letter:'K', pic:'🪁', hint:'Kite',  wrong:['🐶','🍎','⭐'] },
+  { letter:'L', pic:'🦁', hint:'Lion',  wrong:['🐱','🐶','🐰'] },
+  { letter:'M', pic:'🌙', hint:'Moon',  wrong:['⭐','🌸','🍎'] },
+  { letter:'N', pic:'🪺', hint:'Nest',  wrong:['🏠','🌸','🐶'] },
+  { letter:'O', pic:'🦉', hint:'Owl',   wrong:['🐦','🐧','🦜'] },
+  { letter:'P', pic:'🐷', hint:'Pig',   wrong:['🐱','🐶','🐰'] },
+  { letter:'R', pic:'🐰', hint:'Rabbit',wrong:['🐱','🐶','🐸'] },
+  { letter:'S', pic:'⭐', hint:'Star',  wrong:['🌸','🌈','🍎'] },
+  { letter:'T', pic:'🌳', hint:'Tree',  wrong:['🌸','🍎','🏠'] },
+  { letter:'W', pic:'🐺', hint:'Wolf',  wrong:['🐶','🐱','🐰'] },
+];
+
+// ── Phonics ── "Which picture starts with the letter X?"
+const PHONICS_QS = [
+  { letter:'B', correct:'🐝', label:'Bee',   wrong:[{e:'🐱',l:'Cat'},{e:'🌸',l:'Flower'},{e:'🍎',l:'Apple'}] },
+  { letter:'C', correct:'🐱', label:'Cat',   wrong:[{e:'🐶',l:'Dog'},{e:'🦋',l:'Butterfly'},{e:'🍌',l:'Banana'}] },
+  { letter:'D', correct:'🐶', label:'Dog',   wrong:[{e:'🐱',l:'Cat'},{e:'🐰',l:'Bunny'},{e:'🌸',l:'Flower'}] },
+  { letter:'F', correct:'🐸', label:'Frog',  wrong:[{e:'🐝',l:'Bee'},{e:'🌈',l:'Rainbow'},{e:'🎈',l:'Balloon'}] },
+  { letter:'H', correct:'🏠', label:'House', wrong:[{e:'🐶',l:'Dog'},{e:'🌸',l:'Flower'},{e:'🍎',l:'Apple'}] },
+  { letter:'L', correct:'🦁', label:'Lion',  wrong:[{e:'🐱',l:'Cat'},{e:'🐰',l:'Bunny'},{e:'🌳',l:'Tree'}] },
+  { letter:'R', correct:'🐰', label:'Rabbit',wrong:[{e:'🐱',l:'Cat'},{e:'🐶',l:'Dog'},{e:'🐸',l:'Frog'}] },
+  { letter:'S', correct:'⭐', label:'Star',  wrong:[{e:'🌸',l:'Flower'},{e:'🌈',l:'Rainbow'},{e:'🍎',l:'Apple'}] },
+  { letter:'T', correct:'🌳', label:'Tree',  wrong:[{e:'🌸',l:'Flower'},{e:'🏠',l:'House'},{e:'🍎',l:'Apple'}] },
+  { letter:'W', correct:'🐺', label:'Wolf',  wrong:[{e:'🐶',l:'Dog'},{e:'🐱',l:'Cat'},{e:'🐰',l:'Bunny'}] },
+];
+
+// ── Shape Patterns (AB / ABC — hand-verified answers) ──
+const SHAPE_PATTERNS_K = [
+  { preview:['🔴','🔵','🔴','🔵','🔴'], answer:'🔵', dis:['🟢','🟡','🔶'] },
+  { preview:['⭐','🌸','⭐','🌸','⭐'], answer:'🌸', dis:['🌙','🍎','💛'] },
+  { preview:['🐰','🐸','🐰','🐸','🐰'], answer:'🐸', dis:['🐱','🐶','🐝'] },
+  { preview:['🍎','🍊','🍎','🍊','🍎'], answer:'🍊', dis:['🍋','🍇','🍓'] },
+  { preview:['🟩','🟦','🟩','🟦','🟩'], answer:'🟦', dis:['🟥','🟧','🟨'] },
+  { preview:['🌙','⭐','🌙','⭐','🌙'], answer:'⭐', dis:['🌸','☁️','🌈'] },
+  { preview:['🎈','🎀','🎈','🎀','🎈'], answer:'🎀', dis:['🎁','🎉','🎊'] },
+  { preview:['🐰','🐺','🌸','🐰','🐺'], answer:'🌸', dis:['⭐','🍎','🎈'] },
+  { preview:['🍬','🍭','🍬','🍭','🍬'], answer:'🍭', dis:['🍡','🍫','🍩'] },
+];
+
+// ── Color patterns ──
+const COLOR_PATTERNS = [
+  { preview:['🔴','🟢','🔵','🔴','🟢'], answer:'🔵', dis:['🟡','🟠','⚫'] },
+  { preview:['🟡','🟡','🔵','🟡','🟡'], answer:'🔵', dis:['🔴','🟢','🟠'] },
+  { preview:['🟢','🔴','🟢','🔴','🟢'], answer:'🔴', dis:['🔵','🟡','⚫'] },
+  { preview:['🔵','🟡','🔴','🔵','🟡'], answer:'🔴', dis:['🟢','🟠','⚪'] },
+  { preview:['🟠','🟠','🟢','🟠','🟠'], answer:'🟢', dis:['🔴','🔵','🟡'] },
+  { preview:['⚪','🔵','⚪','🔵','⚪'], answer:'🔵', dis:['🔴','🟢','🟡'] },
+  { preview:['🟣','🟢','🟣','🟢','🟣'], answer:'🟢', dis:['🔴','🔵','🟡'] },
+];
+
+// ── Counting ──
+function makeCountQ() {
+  const items = ['🐰','🌸','⭐','🍬','🍭','🐸','🌈','🎈','🍎','🌙'];
+  const item = items[rand(0,items.length-1)];
+  const count = rand(1, 9);
+  const display = Array(count).fill(item).join(' ');
+  const wrongs = new Set();
+  while(wrongs.size < 3) {
+    const w = rand(1,10);
+    if(w !== count) wrongs.add(w);
+  }
+  return {
+    label:'Counting', emoji:'🔢',
+    text: display,
+    subtext: 'How many are there?',
+    answer: count,
+    choices: shuffle([count, ...[...wrongs]]),
+    type:'counting'
+  };
+}
+
+// ── Compare numbers ──
+function makeCompareQ() {
+  const a = rand(1,9), b = rand(1,9);
+  if(a === b) return makeCompareQ();
+  const bigger = Math.max(a,b);
+  const smaller = Math.min(a,b);
+  const askBig = rand(0,1)===0;
+  const answer = askBig ? bigger : smaller;
+  const question = askBig ? `Which number is BIGGER? 🐘` : `Which number is SMALLER? 🐭`;
+  return {
+    label: askBig ? 'Bigger Number' : 'Smaller Number',
+    emoji: askBig ? '🐘' : '🐭',
+    text: question,
+    subtext: `${a}  or  ${b}?`,
+    answer: answer,
+    choices: makeChoicesNum(answer, [a,b]),
+    type:'compare'
+  };
+}
+function makeChoicesNum(answer, mustInclude) {
+  const pool = new Set(mustInclude);
+  // add 2 more distractors
+  while(pool.size < 4) {
+    const w = rand(1,10);
+    pool.add(w);
+  }
+  const all = shuffle([...pool]).slice(0,4);
+  // ensure answer is in there
+  if(!all.includes(answer)) all[0] = answer;
+  return shuffle(all);
+}
+
+// ════════════════════════════════════════
+//  BUILD QUESTION LIST
+// ════════════════════════════════════════
+function buildQuestions(level) {
+  const qs = [];
+  const n = level.qpr;
+
+  if(level.type === 'memory') {
+    // memory levels return 1 "question" that is the whole memory game
+    qs.push({ type:'memory', difficulty: level.difficulty, label:'Memory Match', emoji:'🧠', text:'Find all the matching pairs!' });
+    return qs;
+  }
+
+  for(let i=0; i<n; i++) {
+    let q;
+    if(level.type === 'letters') {
+      const d = shuffle(LETTER_QS)[i % LETTER_QS.length];
+      q = {
+        label:'Letter Match', emoji:'🔤',
+        text:`Which picture goes with the letter  ${d.letter}?`,
+        letterDisplay: d.letter,
+        answer: d.pic,
+        choices: makeChoices(d.pic, d.wrong),
+        type:'letters'
+      };
+    } else if(level.type === 'phonics') {
+      const d = shuffle(PHONICS_QS)[i % PHONICS_QS.length];
+      const wrongEmojis = d.wrong.map(w=>w.e);
+      const wrongLabels = d.wrong.map(w=>w.l);
+      const correctLabel = d.label;
+      // choices as "emoji label" strings
+      const allChoices = shuffle([
+        `${d.correct} ${correctLabel}`,
+        ...d.wrong.map(w=>`${w.e} ${w.l}`)
+      ]).slice(0,4);
+      if(!allChoices.some(c=>c.startsWith(d.correct))) allChoices[0] = `${d.correct} ${correctLabel}`;
+      q = {
+        label:'Phonics', emoji:'🗣️',
+        text:`Which one starts with the letter  ${d.letter}?`,
+        letterDisplay: d.letter,
+        answer: `${d.correct} ${correctLabel}`,
+        choices: shuffle([`${d.correct} ${correctLabel}`, ...d.wrong.map(w=>`${w.e} ${w.l}`)].slice(0,4).length < 4
+          ? [`${d.correct} ${correctLabel}`, ...d.wrong.map(w=>`${w.e} ${w.l}`)]
+          : [`${d.correct} ${correctLabel}`, ...d.wrong.map(w=>`${w.e} ${w.l}`)]),
+        type:'phonics'
+      };
+      // Simpler rebuild ensuring answer is always in choices:
+      const rawChoices = [`${d.correct} ${correctLabel}`, d.wrong[0].e+' '+d.wrong[0].l, d.wrong[1].e+' '+d.wrong[1].l, d.wrong[2].e+' '+d.wrong[2].l];
+      q.choices = shuffle(rawChoices);
+      q.answer  = rawChoices[0];
+    } else if(level.type === 'pattern') {
+      const pool = shuffle(SHAPE_PATTERNS_K);
+      const d = pool[i % pool.length];
+      const safeDis = d.dis.filter(x=>x!==d.answer);
+      while(safeDis.length<3) safeDis.push(['🟣','🟤','⚫'].find(x=>!safeDis.includes(x)&&x!==d.answer)||'🔘');
+      q = {
+        label:'Shape Pattern', emoji:'🔷',
+        text:'What comes next?',
+        pattern: d.preview,
+        answer: d.answer,
+        choices: shuffle([d.answer, safeDis[0], safeDis[1], safeDis[2]]),
+        type:'pattern'
+      };
+    } else if(level.type === 'counting') {
+      q = makeCountQ();
+    } else if(level.type === 'compare') {
+      q = makeCompareQ();
+    } else if(level.type === 'mixed') {
+      const t = rand(0,4);
+      if(t===0) {
+        const d = shuffle(LETTER_QS)[rand(0,LETTER_QS.length-1)];
+        q = { label:'Letter Match',emoji:'🔤', text:`Which picture goes with  ${d.letter}?`,
+              letterDisplay:d.letter, answer:d.pic, choices:makeChoices(d.pic,d.wrong), type:'letters' };
+      } else if(t===1) {
+        const d2 = shuffle(SHAPE_PATTERNS_K)[rand(0,SHAPE_PATTERNS_K.length-1)];
+        const sd = d2.dis.filter(x=>x!==d2.answer);
+        while(sd.length<3) sd.push('🔘');
+        q = { label:'Pattern',emoji:'🔷',text:'What comes next?',pattern:d2.preview,
+              answer:d2.answer, choices:shuffle([d2.answer,sd[0],sd[1],sd[2]]), type:'pattern' };
+      } else if(t===2) {
+        q = makeCountQ();
+      } else if(t===3) {
+        q = makeCompareQ();
+      } else {
+        const dp = shuffle(PHONICS_QS)[rand(0,PHONICS_QS.length-1)];
+        const rc = [dp.correct+' '+dp.label, dp.wrong[0].e+' '+dp.wrong[0].l, dp.wrong[1].e+' '+dp.wrong[1].l, dp.wrong[2].e+' '+dp.wrong[2].l];
+        q = { label:'Phonics',emoji:'🗣️',text:`Which starts with  ${dp.letter}?`,
+              letterDisplay:dp.letter, answer:rc[0], choices:shuffle(rc), type:'phonics' };
+      }
+    }
+    if(q) qs.push(q);
+  }
+  return qs;
+}
+
+// ════════════════════════════════════════
+//  SCREEN MANAGEMENT
+// ════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('hud').style.display = id==='screen-game' ? 'flex' : 'none';
+  if(id==='screen-levels') buildLevelList();
+}
+
+function buildLevelList() {
+  const el = document.getElementById('level-list');
+  el.innerHTML='';
+  LEVELS.forEach(lv=>{
+    const unlocked = state.unlockedLevels.includes(lv.id);
+    const btn = document.createElement('button');
+    btn.className='btn btn-level'+(unlocked?'':' locked');
+    btn.innerHTML=`<span style="font-size:1.2rem">${lv.emoji} ${lv.name}</span>
+      <span class="btn-level-sub">${lv.grade} — ${lv.desc}${unlocked?'':' 🔒'}</span>`;
+    if(unlocked) btn.onclick=()=>startLevel(lv);
+    el.appendChild(btn);
+  });
+}
+
+// ════════════════════════════════════════
+//  LEVEL START / QUIT
+// ════════════════════════════════════════
+function startLevel(level) {
+  state.currentLevel = level;
+  state.questions = buildQuestions(level);
+  state.currentQ = 0;
+  state.score = 0;
+  state.hearts = 3;
+  document.getElementById('hud-level').textContent = level.id;
+  showScreen('screen-game');
+  renderQuestion();
+}
+function playAgainSameLevel() { if(state.currentLevel) startLevel(state.currentLevel); }
+function quitGame() { showScreen('screen-levels'); }
+
+// ════════════════════════════════════════
+//  RENDER QUESTION
+// ════════════════════════════════════════
+function renderQuestion() {
+  const q = state.questions[state.currentQ];
+  const total = state.questions.length;
+
+  document.getElementById('progress-label').textContent = `Question ${state.currentQ+1} of ${total}`;
+  document.getElementById('progress-bar').style.width = `${(state.currentQ/total)*100}%`;
+  updateHud();
+
+  // Hide all special areas
+  document.getElementById('pattern-row').style.display='none';
+  document.getElementById('memory-area').style.display='none';
+  document.getElementById('choices-grid').style.display='grid';
+  document.getElementById('q-text').style.display='block';
+
+  document.getElementById('q-label').textContent = q.label;
+  document.getElementById('q-emoji').textContent = q.emoji;
+
+  if(q.type === 'memory') {
+    renderMemoryGame(q);
+    return;
+  }
+
+  // Letter display
+  const existingLD = document.getElementById('letter-display-el');
+  if(existingLD) existingLD.remove();
+  if(q.letterDisplay) {
+    const ld = document.createElement('div');
+    ld.id = 'letter-display-el';
+    ld.className = 'letter-display';
+    ld.textContent = q.letterDisplay;
+    const cardEl = document.getElementById('question-card');
+    const qText = document.getElementById('q-text');
+    cardEl.insertBefore(ld, qText);
+    document.getElementById('q-text').style.fontSize='1rem';
+    document.getElementById('q-text').style.color='#aaa';
+  }
+
+  // Question text
+  if(q.subtext) {
+    document.getElementById('q-text').textContent = q.text;
+    const existingSub = document.getElementById('q-subtext');
+    if(existingSub) existingSub.remove();
+    const sub = document.createElement('div');
+    sub.id='q-subtext';
+    sub.style.cssText='font-family:Fredoka One;font-size:clamp(1.5rem,5vw,2.2rem);text-align:center;margin-bottom:16px;color:var(--text-dark);';
+    sub.textContent = q.subtext;
+    document.getElementById('q-text').after(sub);
+  } else {
+    document.getElementById('q-text').textContent = q.text;
+    const existingSub = document.getElementById('q-subtext');
+    if(existingSub) existingSub.remove();
+  }
+
+  // Pattern row
+  const patRow = document.getElementById('pattern-row');
+  if(q.pattern) {
+    patRow.style.display='flex';
+    patRow.innerHTML = q.pattern.map(p=>`<div class="pat-item">${p}</div>`).join('')
+      + `<div class="pat-item pat-blank">?</div>`;
+    document.getElementById('q-text').style.fontSize='1rem';
+    document.getElementById('q-text').style.color='#aaa';
+  }
+
+  // Counting: make text big
+  if(q.type==='counting') {
+    document.getElementById('q-text').style.fontSize='clamp(1.6rem,6vw,2.8rem)';
+    document.getElementById('q-text').style.color=undefined;
+  }
+
+  // Choices
+  const grid = document.getElementById('choices-grid');
+  grid.innerHTML='';
+  answerLocked = false;
+  q.choices.forEach(c=>{
+    const btn = document.createElement('button');
+    btn.className='choice-btn';
+    btn.textContent = c;
+    btn.onclick = ()=>handleAnswer(String(c), btn);
+    grid.appendChild(btn);
+  });
+}
+
+// ════════════════════════════════════════
+//  ANSWER HANDLING
+// ════════════════════════════════════════
+let answerLocked = false;
+
+function handleAnswer(chosen, btn) {
+  if(answerLocked) return;
+  answerLocked = true;
+
+  const q = state.questions[state.currentQ];
+  const correct = String(chosen) === String(q.answer);
+
+  document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+
+  if(correct) {
+    btn.classList.add('correct');
+    state.score++;
+    state.candy++;
+    showFeedback(true);
+    spawnCandy(1);
+  } else {
+    btn.classList.add('wrong');
+    state.hearts = Math.max(0, state.hearts-1);
+    document.querySelectorAll('.choice-btn').forEach(b=>{
+      if(String(b.textContent)===String(q.answer)) b.classList.add('correct');
+    });
+    showFeedback(false);
+  }
+
+  updateHud();
+  savePersist();
+
+  setTimeout(()=>{
+    hideFeedback();
+    answerLocked = false;
+    state.currentQ++;
+    if(state.currentQ >= state.questions.length || state.hearts===0) showResults();
+    else renderQuestion();
+  }, 1400);
+}
+
+// ════════════════════════════════════════
+//  MEMORY GAME
+// ════════════════════════════════════════
+const MEM_SETS = {
+  1: ['🐰','🌸','⭐','🍬'],         // 4 pairs = 8 cards
+  2: ['🐰','🌸','⭐','🍬','🐸','🌈'],// 6 pairs = 12 cards
+  3: ['🐰','🌸','⭐','🍬','🐸','🌈','🎈','🦋'],// 8 pairs = 16 cards
+};
+
+let memState = {
+  cards:[],flipped:[],matched:new Set(),locked:false,moves:0
+};
+
+function renderMemoryGame(q) {
+  document.getElementById('choices-grid').style.display='none';
+  document.getElementById('memory-area').style.display='block';
+  document.getElementById('q-text').textContent='';
+
+  const diff = q.difficulty || 1;
+  const emojis = MEM_SETS[diff] || MEM_SETS[1];
+  const pairs = shuffle([...emojis,...emojis]);
+
+  memState = { cards: pairs, flipped: [], matched: new Set(), locked: false, moves: 0 };
+
+  const cols = diff===1?4:diff===2?4:4;
+  const grid = document.getElementById('memory-grid');
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  grid.innerHTML='';
+
+  pairs.forEach((emoji, i)=>{
+    const card = document.createElement('div');
+    card.className='mem-card';
+    card.dataset.index=i;
+    card.dataset.emoji=emoji;
+    card.innerHTML=`<div class="mem-front">${emoji}</div><div class="mem-back"></div>`;
+    card.onclick=()=>flipMemCard(card, i);
+    grid.appendChild(card);
+  });
+  updateMemStatus();
+}
+
+function flipMemCard(card, idx) {
+  if(memState.locked) return;
+  if(memState.matched.has(idx)) return;
+  if(memState.flipped.includes(idx)) return;
+
+  card.classList.add('flipped');
+  memState.flipped.push(idx);
+
+  if(memState.flipped.length===2) {
+    memState.locked=true;
+    memState.moves++;
+    const [i1,i2]=memState.flipped;
+    if(memState.cards[i1]===memState.cards[i2]) {
+      // Match!
+      setTimeout(()=>{
+        document.querySelectorAll('.mem-card').forEach(c=>{
+          if(c.dataset.index==i1||c.dataset.index==i2) c.classList.add('matched');
+        });
+        memState.matched.add(i1); memState.matched.add(i2);
+        memState.flipped=[];
+        memState.locked=false;
+        state.candy++;
+        spawnCandy(1);
+        updateHud();
+        savePersist();
+        updateMemStatus();
+        const total = memState.cards.length;
+        if(memState.matched.size===total) {
+          // All matched — complete level
+          setTimeout(()=>{
+            state.score=1;
+            state.hearts=3;
+            unlockNext();
+            showResults();
+          }, 700);
+        }
+      }, 400);
+    } else {
+      setTimeout(()=>{
+        document.querySelectorAll('.mem-card').forEach(c=>{
+          if(c.dataset.index==i1||c.dataset.index==i2) c.classList.remove('flipped');
+        });
+        memState.flipped=[];
+        memState.locked=false;
+        state.hearts=Math.max(0,state.hearts-1);
+        updateHud();
+        if(state.hearts===0) showResults();
+      }, 900);
+    }
+  }
+}
+
+function updateMemStatus() {
+  const pairs = memState.cards.length/2;
+  const found = memState.matched.size/2;
+  document.getElementById('memory-status').textContent=`Found ${found} of ${pairs} pairs! 🐰`;
+}
+
+// ════════════════════════════════════════
+//  HUD & FEEDBACK
+// ════════════════════════════════════════
+function updateHud() {
+  document.getElementById('hud-candy').textContent=state.candy;
+  document.getElementById('hud-hearts').textContent='♥'.repeat(state.hearts)+'♡'.repeat(3-state.hearts);
+}
+
+const GOOD_MSGS=['Great job! 🎉','Yay! 🐰','Super star! ⭐','Wonderful! 🍬','Amazing! 🌟','So smart! 💚','Bunny loves it! 🐰'];
+const BAD_MSGS=['Try again! 💪','Almost! 🌸','You can do it! 🐰','Keep going! 🍬'];
+
+function showFeedback(correct) {
+  const popup=document.getElementById('feedback-popup');
+  const emojiEl=document.getElementById('fb-emoji');
+  const msgEl=document.getElementById('fb-msg');
+  if(correct) {
+    emojiEl.textContent=['🍬','🍭','🍡','🍫','🐰','⭐','🎉'][rand(0,6)];
+    msgEl.textContent=GOOD_MSGS[rand(0,GOOD_MSGS.length-1)];
+    msgEl.className='feedback-msg good';
+  } else {
+    emojiEl.textContent=['🐰','💪','🌸','🍀'][rand(0,3)];
+    msgEl.textContent=BAD_MSGS[rand(0,BAD_MSGS.length-1)];
+    msgEl.className='feedback-msg bad';
+  }
+  popup.classList.add('show');
+}
+function hideFeedback() { document.getElementById('feedback-popup').classList.remove('show'); }
+
+// ════════════════════════════════════════
+//  CANDY SHOWER
+// ════════════════════════════════════════
+const CANDY_EMOJIS=['🍬','🍭','🍡','🍫','🍩','🍪','🍰'];
+function spawnCandy(count=3) {
+  for(let i=0;i<count;i++){
+    const d=document.createElement('div');
+    d.className='candy-piece';
+    d.textContent=CANDY_EMOJIS[rand(0,CANDY_EMOJIS.length-1)];
+    d.style.cssText=`left:${rand(5,90)}vw;top:-30px;animation-duration:${rand(16,30)/10}s;animation-delay:${rand(0,6)/10}s;`;
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),3500);
+  }
+}
+function candyShower() {
+  for(let i=0;i<40;i++){
+    const d=document.createElement('div');
+    d.className='candy-piece';
+    d.textContent=CANDY_EMOJIS[rand(0,CANDY_EMOJIS.length-1)];
+    d.style.cssText=`left:${rand(2,95)}vw;top:-30px;font-size:${rand(14,22)/10}rem;animation-duration:${rand(18,38)/10}s;animation-delay:${rand(0,12)/10}s;`;
+    document.body.appendChild(d);
+    setTimeout(()=>d.remove(),4500);
+  }
+}
+
+// ════════════════════════════════════════
+//  RESULTS
+// ════════════════════════════════════════
+function showResults() {
+  const total = state.questions.length;
+  const pct = total>0 ? state.score/total : 1;
+  let icon,title,stars,msg;
+  if(pct===1 || state.currentLevel.type==='memory') {
+    icon='🐰'; title='Amazing, Evelyn!'; stars='⭐⭐⭐'; msg='You\'re a superstar! 🍬🍬🍬';
+    candyShower(); unlockNext();
+  } else if(pct>=0.75) {
+    icon='🌟'; title='Great Job!'; stars='⭐⭐'; msg='So close to perfect! Keep it up! 🐰';
+    spawnCandy(5); unlockNext();
+  } else if(pct>=0.5) {
+    icon='🍀'; title='Good Try!'; stars='⭐'; msg='Try again to earn more candy! 🍬';
+  } else {
+    icon='🐰'; title='Keep Going!'; stars='🌸'; msg='Practice makes perfect! 💚';
+  }
+
+  document.getElementById('results-icon').textContent=icon;
+  document.getElementById('results-title').textContent=title;
+  document.getElementById('results-stars').textContent=stars;
+  document.getElementById('results-score').textContent=total>1?`${state.score} / ${total}`:'🎊 Complete!';
+  document.getElementById('results-msg').textContent=msg;
+
+  // Show candy jar
+  const jar = state.candy;
+  const candyDisplay = CANDY_EMOJIS.slice(0,Math.min(Math.ceil(jar/2),7)).join(' ');
+  document.getElementById('results-candy').textContent = jar>0 ? `You have ${jar} 🍬 candies!` : '';
+
+  showScreen('screen-results');
+}
+
+function unlockNext() {
+  const nextId = state.currentLevel.id+1;
+  if(!state.unlockedLevels.includes(nextId) && nextId<=LEVELS.length) {
+    state.unlockedLevels.push(nextId);
+    savePersist();
+  }
+}
+
+// ════════════════════════════════════════
+//  PERSIST
+// ════════════════════════════════════════
+function savePersist() {
+  localStorage.setItem('evelynCandy', state.candy);
+  localStorage.setItem('evelynUnlocked', JSON.stringify(state.unlockedLevels));
+}
+
+// ════════════════════════════════════════
+//  ANIMATED BG
+// ════════════════════════════════════════
+(function initBg(){
+  const container=document.getElementById('bg-layer');
+  const leafEmojis=['🍃','🌿','🍀','🌱','🌾'];
+  for(let i=0;i<16;i++){
+    const l=document.createElement('div');
+    l.className='leaf';
+    l.textContent=leafEmojis[rand(0,leafEmojis.length-1)];
+    l.style.cssText=`left:${rand(0,95)}%;animation-duration:${rand(14,28)}s;animation-delay:${rand(0,18)}s;font-size:${rand(10,18)/10}rem;`;
+    container.appendChild(l);
+  }
+  const sparkEmojis=['✨','💚','🌟','⭐','🍀'];
+  for(let i=0;i<20;i++){
+    const s=document.createElement('div');
+    s.className='sparkle';
+    s.textContent=sparkEmojis[rand(0,sparkEmojis.length-1)];
+    s.style.cssText=`left:${rand(2,96)}vw;top:${rand(2,96)}vh;animation-delay:${rand(0,35)/10}s;animation-duration:${rand(25,50)/10}s;font-size:${rand(8,14)/10}rem;`;
+    document.body.appendChild(s);
+  }
+  // Cycle bunny avatar on home
+  const avatarOpts=['🐰','🐰','🌿','🍬','🐰','🍀','🐰'];
+  let ai=0;
+  setInterval(()=>{
+    ai=(ai+1)%avatarOpts.length;
+    const el=document.getElementById('home-avatar');
+    if(el) el.textContent=avatarOpts[ai];
+  },2200);
+})();
+</script>
+</body>
+</html>
